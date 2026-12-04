@@ -4,50 +4,94 @@ public class Quest {
     public int MinHealth { get; private set; }
     public int Reward { get; private set; }
     public Hero? AssignedHero { get; private set; }
-    public bool IsCompleted { get; private set; }
+    public QuestStatus Status { get; private set; }
 
     public Quest(int id, string title, int minHealth, int reward) {
         Id = id;
-        if (string.IsNullOrWhiteSpace(title)) Title = "Безымянное поручение";
-        else Title = title.Trim();
+
+        if (string.IsNullOrWhiteSpace(title)) {
+            Title = "Безымянное поручение";
+        } else {
+            Title = title.Trim();
+        }
 
         MinHealth = minHealth;
-        if (MinHealth < 0) MinHealth = 0;
+        if (MinHealth < 0) {
+            MinHealth = 0;
+        }
 
         Reward = reward;
-        if (Reward < 1) Reward = 1;
+        if (Reward < 1) {
+            Reward = 1;
+        }
 
         AssignedHero = null;
-        IsCompleted = false;
+        Status = QuestStatus.Open;
     }
 
     public bool TryAssign(Hero hero) {
-        if (IsCompleted) return false;
-        if (AssignedHero != null) return false;
-        if (!hero.IsAlive()) return false;
-        if (hero.Health < MinHealth) return false;
+        if (Status != QuestStatus.Open) {
+            return false;
+        }
+        if (!hero.IsAlive()) {
+            return false;
+        }
+        if (hero.Health < MinHealth) {
+            return false;
+        }
 
         AssignedHero = hero;
+        Status = QuestStatus.Assigned;
         return true;
     }
 
     public bool TryComplete() {
-        if (IsCompleted) return false;
+        if (Status != QuestStatus.Assigned) {
+            return false;
+        }
 
         Hero? hero = AssignedHero;
-        if (hero == null) return false;
-        if (!hero.IsAlive()) return false;
-        if (hero.Health < MinHealth) return false;
-        if (!hero.CanGainExperience(Reward)) return false;
+        if (hero == null) {
+            return false;
+        }
+        if (!hero.IsAlive()) {
+            return false;
+        }
+        if (hero.Health < MinHealth) {
+            return false;
+        }
+        if (!hero.CanGainExperience(Reward)) {
+            return false;
+        }
 
         hero.GainExperience(Reward);
-        IsCompleted = true;
+        Status = QuestStatus.Completed;
         return true;
     }
 
+    public bool TryCancel() {
+        if (Status != QuestStatus.Open && Status != QuestStatus.Assigned) {
+            return false;
+        }
+
+        Status = QuestStatus.Cancelled;
+        return true;
+    }
+
+    public string GetStatusText() {
+        if (Status == QuestStatus.Open) return "открыто";
+        if (Status == QuestStatus.Assigned) return "назначено";
+        if (Status == QuestStatus.Completed) return "выполнено";
+        if (Status == QuestStatus.Cancelled) return "отменено";
+        return "неизвестно";
+    }
+
     public string GetInfo() {
-        string heroText = AssignedHero == null ? "не назначен" : AssignedHero.Name;
-        string doneText = IsCompleted ? "да" : "нет";
-        return $"№{Id} «{Title}»: исполнитель {heroText}, выполнено: {doneText}";
+        string heroText = "не назначен";
+        if (AssignedHero != null) {
+            heroText = AssignedHero.Name;
+        }
+
+        return $"№{Id} «{Title}»: {GetStatusText()}, исполнитель {heroText}";
     }
 }
