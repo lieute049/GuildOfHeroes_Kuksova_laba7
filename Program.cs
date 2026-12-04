@@ -84,7 +84,7 @@ products[0].Restock(10);
 Console.WriteLine($"После Restock(10) через список: {products[0].Quantity}");
 
 Console.WriteLine();
-Console.WriteLine(">>> Операция продажи (Sale) <<<");
+Console.WriteLine("Операция продажи");
 
 Product cheburek = products[0]; 
 Console.WriteLine($"До продажи: {cheburek.Quantity}");
@@ -98,3 +98,23 @@ Console.WriteLine($"После продажи: {cheburek.Quantity}");
 
 Console.WriteLine($"Повторное завершение: {mySale.TryFinish()}");
 Console.WriteLine($"После повтора: {cheburek.Quantity}"); 
+Console.WriteLine();
+Console.WriteLine("Продажа товара");
+
+Product apple = new Product("Яблоко", 5);
+Console.WriteLine($"До продажи: {apple.Quantity}");
+
+Sale sale1 = new Sale(1);
+Sale sale2 = new Sale(2);
+
+Console.WriteLine($"Начало продажи 1: {sale1.TryStart(apple)}");
+Console.WriteLine($"Начало продажи 2: {sale2.TryStart(apple)}");
+
+Console.WriteLine($"Отмена продажи 1: {sale1.TryCancel()}");
+Console.WriteLine($"Начало продажи 2 после отмены: {sale2.TryStart(apple)}");
+
+Console.WriteLine($"Завершение продажи 2: {sale2.TryFinish()}");
+Console.WriteLine($"После продажи: {apple.Quantity}");
+
+Console.WriteLine($"Повторное завершение: {sale2.TryFinish()}");
+Console.WriteLine($"После повтора: {apple.Quantity}");
